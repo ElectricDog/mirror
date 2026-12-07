@@ -137,7 +137,9 @@ android {
                 applicationIdSuffix = ".nightly"
                 manifestPlaceholders += mapOf("appNameSuffix" to " Nightly")
             } else {
-                manifestPlaceholders += mapOf("appNameSuffix" to "")
+                // Fork build: separate package so it installs next to official Eden.
+                applicationIdSuffix = ".netfix"
+                manifestPlaceholders += mapOf("appNameSuffix" to " NetFix")
             }
 
             isMinifyEnabled = true
@@ -262,7 +264,7 @@ android {
 
     productFlavors.all {
         val currentName = manifestPlaceholders["appNameBase"] as? String ?: "Eden"
-        val suffix = if (isNightly) " Nightly" else ""
+        val suffix = if (isNightly) " Nightly" else " NetFix"
 
         // apply nightly suffix I/A
         resValue("string", "app_name_suffixed", "$currentName$suffix")

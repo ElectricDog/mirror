@@ -202,7 +202,11 @@ private:
                 return ResultInvalidSocket;
             }
             socket = std::move(*sock);
-            backend->SetSocket(std::move(socket));
+            // Keep our own reference: SetIoMode, GetSocketDescriptor and DoHandshake all
+            // check `socket`. Moving it into the backend left it empty, so SetIoMode
+            // failed with ResultNoSocket and games (e.g. Jackbox) aborted before the
+            // TLS handshake.
+            backend->SetSocket(socket);
             return ResultSuccess;
         }
         LOG_ERROR(Service_SSL, "Failed to duplicate socket with fd {}", in_fd);
