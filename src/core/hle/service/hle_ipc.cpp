@@ -55,7 +55,7 @@ bool SessionRequestManager::HasSessionRequestHandler(const HLERequestContext& co
                 std::string names;
                 for (std::size_t i = 0; i < DomainHandlerCount(); ++i) {
                     const auto handler = DomainHandler(i).lock();
-                    const auto* fw = dynamic_cast<const ServiceFrameworkBase*>(handler.get());
+                    const auto* fw = static_cast<const ServiceFrameworkBase*>(handler.get());
                     names += std::format("{}:{} ", i + 1, fw ? fw->GetServiceName() : std::string_view{"?"});
                 }
                 const u32* raw = const_cast<HLERequestContext&>(context).CommandBuffer();
