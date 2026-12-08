@@ -25,6 +25,7 @@
 #include "core/hle/kernel/kernel.h"
 #include "core/hle/service/hle_ipc.h"
 #include "core/hle/service/ipc_helpers.h"
+#include "core/hle/service/service.h"
 #include "core/memory.h"
 
 namespace Service {
@@ -47,6 +48,24 @@ bool SessionRequestManager::HasSessionRequestHandler(const HLERequestContext& co
 
         if (object_id > DomainHandlerCount()) {
             LOG_CRITICAL(IPC, "object_id {} is too big!", object_id);
+            // NetFix diagnostics: dump the raw request so the layout can be compared.
+            static int dumps = 0;
+            if (dumps < 6) {
+                ++dumps;
+                std::string names;
+                for (std::size_t i = 0; i < DomainHandlerCount(); ++i) {
+                    const auto handler = DomainHandler(i).lock();
+                    const auto* fw = dynamic_cast<const ServiceFrameworkBase*>(handler.get());
+                    names += std::format("{}:{} ", i + 1, fw ? fw->GetServiceName() : std::string_view{"?"});
+                }
+                const u32* raw = const_cast<HLERequestContext&>(context).CommandBuffer();
+                std::string words;
+                for (int i = 0; i < 24; ++i) {
+                    words += std::format("{:08x} ", raw[i]);
+                }
+                LOG_CRITICAL(IPC, "domain handlers: {}", names);
+                LOG_CRITICAL(IPC, "raw cmdbuf: {}", words);
+            }
             return false;
         }
         return !DomainHandler(object_id - 1).expired();
